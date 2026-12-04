@@ -5,7 +5,13 @@
 - Spotify <br/>
 Display album picture or episode picture on screen when playing.
 - Home assistant <br/>
-Getting location data from Home assistant to run code when phone is home.
+Getting location data from Home Assistant to run code when phone is home. Get status from Home Assistant if screen is on or off. <br>
+
+## Testing!!!!!
+Logging testing<br/>
+Blobdisplay<br/>
+Plasmadisplay
+
 
 ## Status codes
 
@@ -34,6 +40,12 @@ sudo taskset -c 3 ./main.py
 
 The taskset command in Linux is a powerful tool for assigning or retrieving the CPU affinity of processes. 
 By binding processes to specific CPU cores, it helps optimize performance by reducing unnecessary context switching and cache misses.
+
+
+### See logging live
+```commandline
+tail -f logs/ledscreen.log
+```
 
 ### Settings to prevent flickering
 

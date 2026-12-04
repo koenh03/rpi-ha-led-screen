@@ -4,6 +4,11 @@ from PIL import Image
 import urllib
 import time
 import settings_display
+from requests.exceptions import ConnectionError, Timeout
+from spotipy.exceptions import SpotifyException, SpotifyOauthError
+from logger_setup import get_logger
+
+log = get_logger("spotify")
 
 from dotenv import load_dotenv
 from pathlib import Path
@@ -17,6 +22,8 @@ load_dotenv(env_path)
 spotify_client_id = os.getenv("SPOTIFY_CLIENT_ID")
 spotify_secret = os.getenv("SPOTIFY_SECRET")
 
+if not spotify_client_id or not spotify_secret:
+    log.critical("SPOTIFY_CLIENT_ID / SPOTIFY_SECRET missing in .env (%s)", env_path)
 
 def check_variable_changed(new_var, old_var):
     if new_var != old_var:
@@ -71,14 +78,37 @@ def spotify():
             # Nothing is playing
             return 200
 
-    except:
-        print("[Error] Spotify Not working!")
+    except SpotifyOauthError as e:
+        log.error("Spotify login/token problem (refresh token invalid or auth needed): %s", e)
+        return "[Error] Spotify token"
+    except SpotifyException as e:
+        if e.http_status == 401:
+            log.error("Spotify 401: access token expired/invalid. Delete .cache and log in again. (%s)", e.msg)
+        elif e.http_status == 403:
+            log.error("Spotify 403: missing scope or user not allowed in the app dashboard (%s)", e.msg)
+        elif e.http_status == 429:
+            retry = (e.headers or {}).get("Retry-After", "?")
+            log.error("Spotify 429: rate limited, retry after %s seconds", retry)
+        elif e.http_status and e.http_status >= 500:
+            log.error("Spotify server error %s: %s", e.http_status, e.msg)
+        else:
+            log.error("Spotify API error %s: %s", e.http_status, e.msg)
+        return "[Error] Spotify API"
+    except (ConnectionError, Timeout) as e:
+        log.error("Cannot reach Spotify (no internet?): %s", e)
+        return "[Error] Spotify network"
+    except Exception:
+        log.exception("Unexpected Spotify error")
         return "[Error] Spotify Not working!"
 
 
 def safephoto(img):
-    urllib.request.urlretrieve(img, "tmp/photo.jpg")
-    display("tmp/photo.jpg")
+    try:
+        urllib.request.urlretrieve(img, "../tmp/photo.jpg")
+    except Exception:
+        log.exception("Could not download album art from %s", img)
+        raise
+    display("../tmp/photo.jpg")
 
 
 def display(savedphoto):
@@ -88,7 +118,7 @@ def display(savedphoto):
     canvas = matrix.CreateFrameCanvas()
     canvas.Clear()
 
-    image.thumbnail((matrix.width, matrix.height), Image.ANTIALIAS)
+    image.thumbnail((matrix.width, matrix.height), Image.LANCZOS)
 
     matrix.SetImage(image.convert('RGB'))
     time.sleep(30)
