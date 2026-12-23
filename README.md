@@ -7,13 +7,13 @@ Display album picture or episode picture on screen when playing.
 - Home assistant <br/>
 Getting location data from Home Assistant to run code when phone is home. Get status from Home Assistant if screen is on or off. <br>
 
-## Testing!!!!!
+### Testing!!!!!
 Logging testing<br/>
 Blobdisplay<br/>
 Plasmadisplay
 
 
-## Status codes
+### Status codes
 
 - Spotify <br/>
 200 Call good <br/>
@@ -25,13 +25,49 @@ Plasmadisplay
 200 screen on <br/>
 400 screen off
 
-## Auto running of python
+
+## TODO
+
+### HA settings
+
+1. Mode Dropdown & Overwrite Toggle (via UI)
+Go to Settings → Devices & Services → Helpers → + Create Helper:
+
+Dropdown (input_select)<br/>
+Name: LED Modus (creates input_select.led_modus)<br/>
+Options:<br/>
+- Clock
+- blob
+- plasma (uses your chosen Home Assistant color)
+- plasma_rainbow (uses default rainbow)
+- plasma_lava (uses "lava" preset)<br/>
+Toggle (input_boolean)<br/>
+Name: LED Overwrite Spotify (creates input_boolean.led_overwrite_spotify)<br/>
+
+2. Color Wheel Picker (via configuration.yaml)<br/>
+Home Assistant only shows a native RGB color wheel for light entities. Add this virtual light to your configuration.yaml and reload Template Entities (under Developer Tools → YAML):
+```commandline
+    template:
+      - light:
+          - name: "LED Kleur"
+            unique_id: led_kleur
+            optimistic: true
+            turn_on:
+              - delay: 0
+            turn_off:
+              - delay: 0
+            set_rgb:
+              - delay: 0
+```
+(Double-check in Developer Tools → States that the entity ID is light.led_kleur, and turn it on once to pick an initial color on the color wheel.)
+
+### Auto running of python
 
 TODO Look on current pi
 
 Crontab
 
-## Settings on Raspberry Pi
+### Settings on Raspberry Pi
 
 ### Taskset to run python file on all the cores
 ```commandline
